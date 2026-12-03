@@ -64,7 +64,10 @@ export function extract(sources) {
         if (value && value.length < 650 && !evidence[key].some(e => e.index === index && e.value === value)) evidence[key].push({index,value,stamp});
       }
     }
-    if (!evidence.name.some(e=>e.index===index) && src.title && src.kind !== 'notice') evidence.name.push({index,value:src.title,stamp:''});
+    if (!evidence.name.some(e=>e.index===index) && src.title && !['notice','transcript','guide'].includes(src.kind)) {
+      const value=src.title.match(/「([^」]+)」/)?.[1] || src.title.split(/\s[|:]\s/)[0];
+      evidence.name.push({index,value,stamp:''});
+    }
   }
   const rank = {'official':3,'notice':2,'article':1,'youtube':1,'transcript':1};
   const info = {};
@@ -76,6 +79,28 @@ export function extract(sources) {
     info[key] = (multi ? selection.slice(0,6).map(x=>x.value).join('\n') : selection[0]?.value) || '';
   }
   return {info,evidence};
+}
+const localPlaces=[
+  {
+    match:/삼정\s*타워|중앙대로\s*672/,
+    route:['삼정타워 공식 교통 안내','https://samjungtower.com/main/13','서면역 2번 출구에서 삼정타워로 이동'],
+    spots:['애니플러스 공식 매장 안내','https://shop.aniplustv.com/offline-shop','같은 건물 9층 애니플러스 부산 서면점'],
+    sameEvent:/애니\s*플러스|(?:^|\s)9\s*층/
+  },
+  {
+    match:/롯데\s*백화점\s*부산\s*본점|가야대로\s*772/,
+    route:['비짓부산 롯데백화점 부산본점 안내','https://www.visitbusan.net/kr/index.do?lang_cd=ko&menuCd=DOM_000000201003001000&uc_seq=541','서면역 지하 연결통로에서 백화점 입구까지 도보 3분'],
+    spots:['애니메이트 공식 부산점 안내','https://www.animate.co.jp/en/shop/busan/','같은 건물 지하 1층 애니메이트 부산점'],
+    sameEvent:/애니\s*메이트/
+  }
+];
+export function localRouteHints(venue){
+  const place=localPlaces.find(p=>p.match.test(venue||''));
+  if(!place)return [];
+  return ['route','spots'].filter(key=>key==='route'||!place.sameEvent.test(venue)).map(key=>{
+    const [title,url,value]=place[key];
+    return {key,title,url,value};
+  });
 }
 const text = (name,value,x,y,w,size,color=themes.ink,weight=400) => ({id:uid(),type:'text',name,value,x,y,w,size,color,weight,font,align:'left'});
 const rect = (name,x,y,w,h,color) => ({id:uid(),type:'shape',name,x,y,w,h,color});

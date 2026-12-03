@@ -1,4 +1,4 @@
-import {W,H,fields,sample,extract,newSlides,slideCopy,headlineVariant,caption,draw,uid,font,safeURL} from './model.js';
+import {W,H,fields,sample,extract,localRouteHints,newSlides,slideCopy,headlineVariant,caption,draw,uid,font,safeURL} from './model.js';
 import {readProject,download,zip,copyBundle,markdown,backupZip,figmaZip,png,allPng,allSvg,pptx} from './exports.js';
 
 const $=id=>document.getElementById(id);
@@ -122,12 +122,17 @@ async function analyze(){
     snapshot();
     p.sources=sources;
     Object.assign(p,extract(sources));
+    for(const {key,title,url,value} of localRouteHints(p.info.venue)){
+      const index=p.sources.push({kind:'guide',title,url,date:'',text:value,note:'행사장과 매장의 공식 동선 자료'})-1;
+      p.evidence[key].push({index,value,stamp:''});
+      if(!p.info[key])p.info[key]=value;
+    }
     if(!p.slides.length)p.count=p.info.draw&&p.info.bonus.split('\n').length>=3?8:p.info.concept?7:6;
     section(1);
     if(failed.length)status(failed.length+'개 링크를 열 수 없었어요. 자료 입력에서 해당 본문이나 자막을 추가할 수 있어요.',true);
   }finally{button.disabled=false;}
 }
-const kindLabel={notice:'붙여넣은 공지',official:'공식 출처',article:'기사·웹 문서',youtube:'YouTube',transcript:'직접 제공한 자막'};
+const kindLabel={notice:'붙여넣은 공지',official:'공식 출처',article:'기사·웹 문서',youtube:'YouTube',transcript:'직접 제공한 자막',guide:'부산 동선 참고'};
 function evidenceLink(src,stamp){
   if(!src.url)return '';
   const url=new URL(src.url);
