@@ -75,6 +75,6 @@ canvas{display:block;background:white;width:min(100%,420px);height:auto;aspect-r
 .inspector .layers{margin-bottom:5px}
 .inspector :is(button,.chip){font-size:inherit;padding:5px 7px;border-radius:6px}
 @media(min-width:581px){
-  .editor-grid > :is(.preview,.inspector){align-self:stretch}
+  .editor-grid > :is(.preview,.inspector){align-self:stretch;height:auto;min-height:0;overflow:visible}
   .editor-grid > .preview{align-content:start}
 }

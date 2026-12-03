@@ -265,7 +265,7 @@ function layerControls(s){
   if($('swap-image'))$('swap-image').onchange=async e=>{try{snapshot();l.asset=await addImage(e.target.files[0]);save();void paint();}catch(err){status(err.message,true);}};
 }
 const extLink=(title,url)=>'<a class="chip" target="_blank" rel="noopener noreferrer" href="'+url+'">'+title+'</a>';
-const exportCard=(title,desc,buttons)=>'<article class="export-card"><h3>'+title+'</h3>'+(desc?'<p>'+desc+'</p>':'')+'<div class="toolbar">'+buttons+'</div></article>';
+const exportCard=(title,buttons)=>'<article class="export-card"><h3>'+title+'</h3><div class="toolbar">'+buttons+'</div></article>';
 const action=(id,text)=>'<button id="'+id+'">'+text+'</button>';
 async function copy(text){
   if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);return;}
@@ -293,11 +293,11 @@ async function canvaImport(){
 }
 function exportsPage(){
   $('exports').innerHTML='<div class="section-heading"><h2>내보내기</h2></div><div class="export-grid">'+
-  exportCard('인스타그램 게시','세로 4:5 PNG',action('png','선택 장 PNG')+action('png-zip','전체 PNG ZIP')+action('caption-text','캡션 TXT'))+
-  exportCard('ChatGPT에서 카피 다듬기','',action('copy','카피와 수정 요청 복사')+action('md','Markdown')+action('txt','TXT')+action('copy-json','JSON')+extLink('ChatGPT 열기','https://chatgpt.com/'))+
-  exportCard('Figma에서 편집','플러그인을 한 번 설치한 다음 레이어 ZIP을 불러오세요.',action('figma-json','레이어 ZIP')+action('svg','장별 SVG ZIP')+'<a class="chip" href="./figma-plugin.zip" download>가져오기 플러그인</a>'+extLink('Figma 열기','https://www.figma.com/'))+
-  exportCard('Canva에서 편집','PPTX를 Canva에 올린 뒤 글자, 도형과 사진을 선택해 편집하세요.',action('pptx','편집용 PPTX')+extLink('Canva 열기','https://www.canva.com/')+'<span id="canva-action"></span>')+
-  exportCard('프로젝트 백업','출처와 이미지, 편집 내용을 보관하고 이 생성기에서 다시 열 수 있어요.',action('backup-zip','프로젝트 ZIP')+action('backup-json','프로젝트 JSON'))+
+  exportCard('인스타그램 게시',action('png','선택 장 PNG')+action('png-zip','전체 PNG ZIP')+action('caption-text','캡션 TXT'))+
+  exportCard('ChatGPT에서 카피 다듬기',action('copy','카피와 수정 요청 복사')+action('md','Markdown')+action('txt','TXT')+action('copy-json','JSON')+extLink('ChatGPT 열기','https://chatgpt.com/'))+
+  exportCard('Figma에서 편집',action('figma-json','레이어 ZIP')+action('svg','장별 SVG ZIP')+'<a class="chip" href="./figma-plugin.zip" download>가져오기 플러그인</a>'+extLink('Figma 열기','https://www.figma.com/'))+
+  exportCard('Canva에서 편집',action('pptx','편집용 PPTX')+extLink('Canva 열기','https://www.canva.com/')+'<span id="canva-action"></span>')+
+  exportCard('프로젝트 백업',action('backup-zip','프로젝트 ZIP')+action('backup-json','프로젝트 JSON'))+
   '<article class="export-card"><h3>발행 캡션</h3><label for="caption" class="subtle">추가 안내와 해시태그를 편집하세요.</label><textarea id="caption" rows="5">'+html(p.caption)+'</textarea>'+action('caption-copy','캡션 복사')+'</article></div>';
   $('caption').oninput=e=>{p.caption=e.target.value;save();};
   const use=(id,task)=>{$(id).onclick=async()=>{
