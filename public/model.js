@@ -113,7 +113,7 @@ export function slideCopy(info, count) {
   const overview = ['행사 개요','여기서 뭐 하고 놀까?',split(i.concept).slice(0,3),'포토존이나 콘셉트 이미지가 있으면 사용. 주요 볼거리를 짧은 줄로 배치.'];
   const entry = ['예약·입장','예약부터 체크!',[...labeled('예약',i.booking),...labeled('현장 대기',i.queue),...labeled('운영',i.hours)],'예약 날짜와 시각이 첫 줄에 오도록 배치. 대기 방식과 입장 마감은 다음 줄.'];
   const goods = ['굿즈·MD','장바구니 열기 전 체크',[...split(i.goods),...labeled('구매 제한',i.limit)],'굿즈 사진과 가격을 가까이 배치. 수량 제한은 작아도 읽기 쉽게 표시.'];
-  const bonus = ['특전·이벤트','특전 조건 저장각!',[...split(i.bonus),...(count===8 ? [] : labeled('럭키드로우',i.draw))],'진회색 헤더으로 특전 카드 강조. 구매 금액, 증정품, 랜덤·소진 조건을 함께 표시.'];
+  const bonus = ['특전·이벤트','특전 조건 저장각!',[...split(i.bonus),...(count===8 ? [] : labeled('럭키드로우',i.draw))],'연하늘색 헤더으로 특전 카드 강조. 구매 금액, 증정품, 랜덤·소진 조건을 함께 표시.'];
   const draw = ['럭키드로우','럭키드로우도 챙겨!',split(i.draw),'참여 금액과 횟수를 큰 글씨로 표시.'];
   const route = ['부산 덕질 동선','부산 덕질 동선, 이대로',[...labeled('행사장',i.venue),...split(i.route),...split(i.spots).slice(0,2)],'역 출구부터 행사장, 다음 스팟 순으로 표시. 지도 캡처는 사용 권한 확인 후 추가.'];
   const cta = ['저장·공유','덕질 메이트 소환!',[i.booking&&'예약 시간과 예약 화면 챙기기',i.hours&&'입장 마감 다시 확인하기',(i.bonus||i.draw)&&'특전 수령 조건 확인하기',i.route&&'역 출구와 입구 위치 확인하기','저장해 두고 당일에 꺼내자. 같이 갈 덕질 메이트도 태그!'].filter(Boolean),'저장과 친구 태그 문구가 가장 먼저 보이도록 흰색 여백과 굵은 글씨를 사용.'];
@@ -137,11 +137,10 @@ export function headlineVariant(topic,info,index,original){
 const cardStyle = {
   inset: 80,
   background: '#ffffff',
-  header: '#eeeeee',
-  emphasis: '#262626',
-  inverse: '#ffffff',
+  header: '#f7f8fa',
+  emphasis: '#cfe9fc',
+  emphasisInk: '#204d6c',
   label: '#404040',
-  mutedInverse: '#e7e7e7',
   minBody: 32,
 };
 
@@ -161,7 +160,7 @@ export function newSlides(info,count,poster) {
   return slideCopy(info,count).map(([topic,headline,lines,guide],index) => {
     const cover=index===0;
     const emphasis=['예약·입장','특전·이벤트','럭키드로우'].includes(topic);
-    const title=text('메인 카피',headline,inset,128,width,cover?72:64,emphasis?cardStyle.inverse:themes.ink,700);
+    const title=text('메인 카피',headline,inset,128,width,cover?72:64,emphasis?cardStyle.emphasisInk:themes.ink,700);
     ctx.font=layoutFont(title);
     while(title.size>48 && wrap(ctx,title.value,width).length>3){
       title.size-=4;
@@ -172,7 +171,7 @@ export function newSlides(info,count,poster) {
     const layers=[
       rect('캔버스 배경',0,0,W,H,cardStyle.background),
       rect('포인트 배경',0,0,W,headerEnd,emphasis?cardStyle.emphasis:cardStyle.header),
-      text('주제',topic,inset,68,width,32,emphasis?cardStyle.mutedInverse:cardStyle.label,700),
+      text('주제',topic,inset,68,width,32,emphasis?cardStyle.emphasisInk:cardStyle.label,700),
       title,
     ];
     const bodyTop=headerEnd+52;
