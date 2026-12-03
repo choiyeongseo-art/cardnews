@@ -4,14 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="부산 팝업·전시 소식을 편집 가능한 인스타그램 카드뉴스로 만드세요.">
-<title>부산 덕질 스튜디오</title>
+<title>NARU studio 카드뉴스 생성기</title>
 <link rel="stylesheet" href="./style.css">
 <script type="module" src="./app.js"></script>
 </head>
 <body>
-<header class="top"><a class="brand" href="./"><span class="brand-icon" aria-hidden="true">✳</span><span>부산 덕질 스튜디오</span></a><span id="save-state" class="subtle" aria-live="polite"></span></header>
+<header class="top"><a class="brand" href="./">NARU studio 카드뉴스 생성기</a><span id="save-state" class="subtle" aria-live="polite"></span></header>
 <main>
-  <section class="intro"><p class="kicker">부산 팝업 · 전시 카드뉴스</p><h1>부산 덕질 소식,<br><span>한 장씩 담아.</span></h1><p>공식 공지, 기사, 유튜브 링크를 모아<br class="mobile-break"> 인스타그램 캐러셀을 만들어 보세요.</p></section>
   <nav class="steps" aria-label="작업 단계">
     <button data-step="0" aria-current="step"><span>1</span> 자료 입력</button>
     <button data-step="1" disabled><span>2</span> 정보 검토</button>
@@ -20,7 +19,7 @@
   </nav>
   <div id="status" role="status"></div>
   <section id="input" class="screen">
-    <div class="section-heading"><div><h2>행사 자료 넣기</h2><p>공지를 붙여넣거나 링크를 추가하세요. 여러 자료를 함께 쓸 수 있어요.</p></div><button id="sample" class="ghost">예시 불러오기</button></div>
+    <div class="section-heading"><h1>행사 자료 넣기</h1><button id="sample" class="ghost">예시 불러오기</button></div>
     <div class="input-grid">
       <div class="panel"><label for="notice">공지 본문</label><textarea id="notice" rows="8" placeholder="행사명, 일정, 장소, 특전이 담긴 공지를 붙여넣어 주세요."></textarea><label class="upload" for="poster">포스터·이미지 추가 <small>PNG, JPG, WebP</small></label><input id="poster" type="file" accept="image/png,image/jpeg,image/webp" hidden><p id="poster-name" class="subtle"></p></div>
       <div class="panel mint"><label for="links">기사 · 공식 공지 · YouTube 링크</label><textarea id="links" rows="4" placeholder="https://&#10;한 줄에 하나씩 입력해 주세요."></textarea><label for="captions">유튜브 자막 <small>선택</small></label><textarea id="captions" rows="2" placeholder="자막이 있다면 여기에 붙여넣으세요."></textarea><label class="upload" for="transcript">자막 파일 추가 <small>SRT, VTT</small></label><input id="transcript" type="file" accept=".srt,.vtt,.txt" hidden></div>
@@ -31,6 +30,5 @@
   <section id="editor" class="screen" hidden></section>
   <section id="exports" class="screen" hidden></section>
 </main>
-<footer>부산 덕질 스튜디오</footer>
 </body>
 </html>

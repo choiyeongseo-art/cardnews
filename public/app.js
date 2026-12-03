@@ -29,7 +29,6 @@ function inputs(){
 function section(n,clear=true){
   const changed=step!==n;
   step=n;
-  document.body.dataset.step=n;
   if(clear)status();
   for(const [i,id] of selectors.entries())$(id).hidden=i!==n;
   document.querySelectorAll('[data-step]').forEach(b=>{
