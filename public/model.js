@@ -32,7 +32,7 @@ export const sample = `[편집 체험용 가상 행사]
 구매 특전: 30,000원 이상 구매 시 포토카드 1장 (랜덤)
 럭키드로우: 50,000원 이상 구매 시 1회
 역 출구: 체험용 예시이므로 방문 정보 없음`;
-export const themes = {ink:'#21372e',green:'#275343',light:'#e7f3ea',pink:'#f6dce7',gray:'#f3f4f3'};
+export const themes = {ink:'#222222',green:'#404040',light:'#e7e7e7',pink:'#dcdcdc',gray:'#f3f3f3'};
 export const uid = () => globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2);
 export const safeURL = raw => {
   try { const url = new URL(raw); return ['https:','http:'].includes(url.protocol) && !url.username && !url.password ? url.href : ''; } catch { return ''; }

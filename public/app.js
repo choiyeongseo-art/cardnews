@@ -3,6 +3,7 @@ import {readProject,download,zip,copyBundle,markdown,backupZip,figmaZip,png,allP
 
 const $=id=>document.getElementById(id);
 const selectors=['input','review','editor','exports'];
+const previewStep={review:1,editor:2,export:3}[new URLSearchParams(location.search).get('preview')];
 const storeKey='busan-fandom-1';
 const blank=()=>({version:1,input:{notice:'',links:'',captions:'',poster:''},sources:[],evidence:{},info:{},unverified:[],assets:{},slides:[],count:7,caption:'',selected:0});
 let p=blank(),step=0,activeLayer='',undo=[],saveTimer,paintToken=0;
@@ -16,6 +17,7 @@ function snapshot(){
   if(undo.length>20)undo.shift();
 }
 function save(){
+  if(Number.isInteger(previewStep))return;
   clearTimeout(saveTimer);
   saveTimer=setTimeout(()=>{
     try{localStorage.setItem(storeKey,JSON.stringify(p));$('save-state').textContent='이 브라우저에 저장됨';}
@@ -55,6 +57,18 @@ async function addImage(file){
   return id;
 }
 function initProject(){
+  if(Number.isInteger(previewStep)){
+    p.input.notice=sample;
+    p.sources=[{kind:'notice',title:'가상 행사 예시',text:sample,url:'',date:''}];
+    Object.assign(p,extract(p.sources));
+    p.slides=newSlides(p.info,p.count);
+    p.caption=caption(p.info);
+    p.unverified=fields.filter(([key])=>!p.info[key]).map(([,label])=>label);
+    $('save-state').textContent='예시 미리보기';
+    inputs();
+    section(previewStep);
+    return;
+  }
   try{
     const value=localStorage.getItem(storeKey);
     if(value)p=validate(JSON.parse(value));
@@ -65,7 +79,7 @@ function initProject(){
 function validate(raw){
   if(raw?.version!==1||!Array.isArray(raw.slides)||raw.slides.length>8||!raw.input||!raw.info)throw Error('이 생성기의 프로젝트 파일을 선택해 주세요.');
   const assets=Object.fromEntries(Object.entries(raw.assets||{}).filter(([id,v])=>/^[\w-]{1,80}$/.test(id)&&typeof v?.name==='string'&&/^data:image\/(?:png|jpeg|webp);base64,[\da-z+/=]+$/i.test(v?.data||'')));
-  const color=c=>/^#[\da-f]{6}$/i.test(c||'')?c:'#21372e';
+  const color=c=>/^#[\da-f]{6}$/i.test(c||'')?c:'#222222';
   const number=(v,min,max,fallback)=>Number.isFinite(v)?Math.max(min,Math.min(max,v)):fallback;
   const slides=raw.slides.map(s=>({id:uid(),topic:String(s.topic||'카드'),guide:String(s.guide||''),copyIndex:number(s.copyIndex,0,2,0),layers:(Array.isArray(s.layers)?s.layers:[]).slice(0,80).filter(l=>['text','image','shape'].includes(l.type)).map(l=>({
     id:uid(),name:String(l.name||'레이어'),type:l.type,value:String(l.value||''),x:number(l.x,-W,W,0),y:number(l.y,-H,H,0),
@@ -203,8 +217,8 @@ function editor(){
   $('layers').value=activeLayer||'';
   $('layers').onchange=e=>{activeLayer=e.target.value;layerControls(s);};
   const add=l=>{snapshot();l.id=uid();s.layers.push(l);activeLayer=l.id;editor();save();};
-  $('add-text').onclick=()=>add({type:'text',name:'추가 텍스트',value:'텍스트를 입력하세요',x:80,y:1040,w:880,size:38,weight:400,color:'#21372e',align:'left',font});
-  $('add-shape').onclick=()=>add({type:'shape',name:'추가 도형',x:80,y:1120,w:400,h:100,color:'#e7f3ea'});
+  $('add-text').onclick=()=>add({type:'text',name:'추가 텍스트',value:'텍스트를 입력하세요',x:80,y:1040,w:880,size:38,weight:400,color:'#222222',align:'left',font});
+  $('add-shape').onclick=()=>add({type:'shape',name:'추가 도형',x:80,y:1120,w:400,h:100,color:'#e7e7e7'});
   $('layer-image').onchange=async e=>{
     try{const id=await addImage(e.target.files[0]);add({type:'image',name:p.assets[id].name,asset:id,x:610,y:800,w:390,h:390,zoom:1});}
     catch(err){status(err.message,true);}
@@ -220,7 +234,7 @@ function editor(){
     existing.forEach((l,i)=>l.value=pack[2][i]||'');
     for(const [index,value] of pack[2].slice(existing.length,8).entries()){
       const n=index+existing.length;
-      s.layers.push({id:uid(),type:'text',name:'본문 '+(n+1),value,x:80,y:(s.topic==='표지'?476:371)+n*100,w:920,size:35,color:'#21372e',align:'left',weight:400,font});
+      s.layers.push({id:uid(),type:'text',name:'본문 '+(n+1),value,x:80,y:(s.topic==='표지'?476:371)+n*100,w:920,size:35,color:'#222222',align:'left',weight:400,font});
     }
     save();editor();status('이 장의 카피를 검토한 정보로 다시 만들었어요.');
   };

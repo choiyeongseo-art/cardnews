@@ -1,10 +1,10 @@
 *{box-sizing:border-box}
-:root{--paper:#fff;--ink:#21372e;--text:#242a27;--muted:#56635d;--gray:#f3f4f3;--mint:#e7f3ea;--pink:#f6dce7;--green:#275343;font-family:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;color:var(--text)}
-body{margin:0;background:white}
+:root{--paper:#fff;--ink:#222222;--text:#292929;--muted:#595959;--gray:#f3f3f3;--mint:#e7e7e7;--pink:#dcdcdc;--green:#404040;font-family:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;color:var(--text)}
+body{margin:0;background:white;accent-color:#404040}
 button,input,textarea,select{font:inherit}
 button,a,label.upload,label.load-label{touch-action:manipulation}
 a{color:var(--green)}
-:focus-visible{outline:2px solid #477d65;outline-offset:3px}
+:focus-visible{outline:2px solid #616161;outline-offset:3px}
 [hidden]{display:none!important}
 .top{max-width:1280px;margin:auto;padding:24px 44px;display:flex;align-items:center;justify-content:space-between;gap:14px}
 .brand{color:var(--ink);text-decoration:none;font-weight:800;font-size:17px;letter-spacing:-.045em}
@@ -13,7 +13,7 @@ main{max-width:1120px;margin:auto;padding:0 40px 56px}
 .steps button{border:0;background:transparent;padding:11px 8px;border-radius:12px;white-space:nowrap;font-weight:700;color:var(--green)}
 .steps button span{margin-right:5px;font-size:.8em}
 .steps button[aria-current]{background:var(--mint);color:var(--ink)}
-.steps button:disabled{color:#68716c}
+.steps button:disabled{color:#6b6b6b}
 h2,h3,p{margin-top:0}
 h1,h2{margin:0 0 6px;font-size:1.6rem;letter-spacing:-.055em;color:var(--ink)}
 h3{font-size:1.02rem;margin-bottom:10px;color:var(--ink)}
