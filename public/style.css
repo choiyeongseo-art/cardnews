@@ -62,3 +62,16 @@ canvas{display:block;background:white;width:min(100%,420px);height:auto;aspect-r
 @media(max-width:580px){.top{padding:16px 17px}main{padding:0 17px 30px}.steps button{font-size:.72rem;padding:8px 3px}.steps button span{margin-right:0}.input-grid,.export-grid,.fields,.editor-grid{grid-template-columns:1fr}.inspector .fields{grid-template-columns:1fr 1fr}.section-heading{align-items:flex-start}.section-heading button{white-space:nowrap}.preview{padding:12px}.slide-list{grid-column:auto}}
 #editor #regenerate{background:#000;color:#fff}
 #editor :is(#remove-layer,#add-text,#add-shape,label[for=layer-image]){background:#404040;color:#fff}
+
+.inspector{padding:10px;font-size:.75rem}
+.inspector h3{font-size:.875rem;margin-bottom:5px}
+.inspector p{line-height:1.35}
+.inspector label:not(.chip){font-size:inherit;margin-bottom:3px}
+.inspector :is(input:not([type=file]),select,textarea){padding:5px 7px;border-radius:6px}
+.inspector textarea{margin:4px 0 6px}
+.inspector input[type=color]{height:23px;padding:2px}
+.inspector .field{margin-bottom:4px}
+.inspector .fields,.inspector .toolbar{gap:4px}
+.inspector .layers{margin-bottom:5px}
+.inspector :is(button,.chip){font-size:inherit;padding:5px 7px;border-radius:6px}
+@media(min-width:581px){.inspector{height:var(--inspector-height,auto);overflow:auto}}
