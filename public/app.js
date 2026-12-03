@@ -84,7 +84,7 @@ function validate(raw){
   const slides=raw.slides.map(s=>({id:uid(),topic:String(s.topic||'카드'),guide:String(s.guide||''),copyIndex:number(s.copyIndex,0,2,0),layers:(Array.isArray(s.layers)?s.layers:[]).slice(0,80).filter(l=>['text','image','shape'].includes(l.type)).map(l=>({
     id:uid(),name:String(l.name||'레이어'),type:l.type,value:String(l.value||''),x:number(l.x,-W,W,0),y:number(l.y,-H,H,0),
     w:number(l.w,1,W,W),h:number(l.h,1,H,H),size:number(l.size,12,160,36),weight:l.weight>=600?700:400,
-    font:['Malgun Gothic','Noto Sans KR','Arial','Apple SD Gothic Neo'].includes(l.font)?l.font:font,
+    font,
     align:['left','center','right'].includes(l.align)?l.align:'left',color:color(l.color),zoom:number(l.zoom,1,3,1),asset:typeof l.asset==='string'&&Object.hasOwn(assets,l.asset)?l.asset:''
   }))}));
   const info=Object.fromEntries(fields.map(([key])=>[key,String(raw.info[key]||'')]));
@@ -247,7 +247,7 @@ function layerControls(s){
   if(!l){output.innerHTML='';return;}
   const field=(key,label,type='number',extra='')=>'<div class="field"><label for="prop-'+key+'">'+label+'</label><input id="prop-'+key+'" data-property="'+key+'" value="'+html(l[key])+'" type="'+type+'" '+extra+'></div>';
   const select=(key,label,choices)=>'<div class="field"><label for="prop-'+key+'">'+label+'</label><select id="prop-'+key+'" data-property="'+key+'">'+Object.entries(choices).map(([v,t])=>'<option value="'+v+'" '+(String(l[key])===v?'selected':'')+'>'+html(t)+'</option>').join('')+'</select></div>';
-  output.innerHTML=(l.type==='text'?'<label for="layer-value">텍스트</label><textarea id="layer-value" data-property="value" rows="3">'+html(l.value)+'</textarea>':'')+'<div class="fields">'+field('x','가로 위치','number','min="-1080" max="1080"')+field('y','세로 위치','number','min="-1350" max="1350"')+field('w','너비','number','min="1" max="1080"')+(l.type==='text'?field('size','글자 크기','number','min="12" max="160"')+select('font','글꼴',{'Malgun Gothic':'맑은 고딕','Noto Sans KR':'Noto Sans KR','Arial':'Arial','Apple SD Gothic Neo':'Apple SD Gothic Neo'})+select('weight','굵기',{400:'보통',700:'굵게'})+select('align','정렬',{left:'왼쪽',center:'가운데',right:'오른쪽'}):field('h','높이','number','min="1" max="1350"'))+(l.type==='image'?field('zoom','크롭 확대','number','min="1" max="3" step=".1"'):field('color','색상','color'))+'</div><div class="toolbar" style="margin-bottom:10px">'+(l.type==='image'?'<label class="chip" for="swap-image">이미지 교체</label><input id="swap-image" type="file" accept="image/png,image/jpeg,image/webp" hidden>':'')+'</div>';
+  output.innerHTML=(l.type==='text'?'<label for="layer-value">텍스트</label><textarea id="layer-value" data-property="value" rows="3">'+html(l.value)+'</textarea>':'')+'<div class="fields">'+field('x','가로 위치','number','min="-1080" max="1080"')+field('y','세로 위치','number','min="-1350" max="1350"')+field('w','너비','number','min="1" max="1080"')+(l.type==='text'?field('size','글자 크기','number','min="12" max="160"')+select('weight','굵기',{400:'보통',700:'굵게'})+select('align','정렬',{left:'왼쪽',center:'가운데',right:'오른쪽'}):field('h','높이','number','min="1" max="1350"'))+(l.type==='image'?field('zoom','크롭 확대','number','min="1" max="3" step=".1"'):field('color','색상','color'))+'</div><div class="toolbar" style="margin-bottom:10px">'+(l.type==='image'?'<label class="chip" for="swap-image">이미지 교체</label><input id="swap-image" type="file" accept="image/png,image/jpeg,image/webp" hidden>':'')+'</div>';
   for(const more of output.querySelectorAll('[data-property]')){
     more.addEventListener('focus',()=>{snapshot();$('undo').disabled=false;});
     more.addEventListener('input',()=>{
@@ -335,4 +335,5 @@ $('backup').onchange=async e=>{
   catch(err){status(err.message,true);}finally{e.target.value='';}
 };
 $('analyze').onclick=analyze;
+await Promise.allSettled([400,700].map(weight=>document.fonts.load(weight+' 48px Pretendard','부산 카드뉴스')));
 initProject();

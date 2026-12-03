@@ -1,6 +1,6 @@
 export const W = 1080;
 export const H = 1350;
-export const font = 'Malgun Gothic';
+export const font = 'Pretendard';
 export const fields = [
   ['name','작품·행사명','행사명|작품명|아티스트명|팝업명|전시명'],
   ['period','행사 기간','행사 기간|운영 기간|기간|일정'],
@@ -224,7 +224,7 @@ export function wrap(ctx,text,maxWidth) {
     return lines;
   });
 }
-export const layoutFont = l => l.weight+' '+l.size+'px "'+l.font+'", "Malgun Gothic", sans-serif';
+export const layoutFont = l => l.weight+' '+l.size+'px "'+l.font+'", sans-serif';
 export const stepHeight = l => l.size*1.26;
 export async function draw(canvas,slide,assets) {
   canvas.width=W;canvas.height=H;

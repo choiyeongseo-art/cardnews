@@ -80,7 +80,16 @@ async function crop(layer,assets){
   return out.toDataURL('image/png');
 }
 export async function allSvg(p){
-  const files={};
+  const [fontFile,license]=await Promise.all(['./PretendardVariable.woff2','./Pretendard-LICENSE.txt'].map(name=>fetch(new URL(name,import.meta.url))));
+  if(!fontFile.ok||!license.ok)throw Error('Pretendard 파일을 읽을 수 없어요.');
+  const encoded=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(String(reader.result).split(',')[1]);
+    reader.onerror=()=>reject(reader.error);
+    void fontFile.blob().then(blob=>reader.readAsDataURL(blob),reject);
+  });
+  const style='<defs><style>@font-face{font-family:Pretendard;src:url(data:font/woff2;base64,'+encoded+') format("woff2");font-weight:45 920}</style></defs>';
+  const files={'Pretendard-LICENSE.txt':await license.text()};
   for(let i=0;i<p.slides.length;i++){
     const layers=await Promise.all(layout(p.slides[i]).map(async l=>{
       const {x,y,w,h,color}=l;
@@ -90,7 +99,7 @@ export async function allSvg(p){
       const tx=x+(anchor==='middle'?w/2:anchor==='end'?w:0);
       return '<text xml:space="preserve" text-anchor="'+anchor+'" fill="'+esc(color)+'" font-family="'+esc(l.font)+'" font-weight="'+l.weight+'" font-size="'+l.size+'">'+l.lines.map((line,k)=>'<tspan x="'+tx+'" y="'+(y+l.size+k*l.lineHeight)+'">'+esc(line)+'</tspan>').join('')+'</text>';
     }));
-    files[nameAt(i,'svg')]='<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">'+layers.join('')+'</svg>';
+    files[nameAt(i,'svg')]='<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">'+style+layers.join('')+'</svg>';
   }
   return zip(files);
 }

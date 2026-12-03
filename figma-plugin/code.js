@@ -5,7 +5,7 @@ function rgb(hex){
 }
 async function chooseFont(layer,fonts){
   const heavy=layer.weight>=600;
-  const families=[layer.font,'Noto Sans KR','Noto Sans CJK KR','Malgun Gothic','Apple SD Gothic Neo','Arial','Inter'];
+  const families=[layer.font,'Pretendard Variable','Noto Sans KR','Noto Sans CJK KR','Malgun Gothic','Apple SD Gothic Neo','Arial','Inter'];
   const styles=heavy?['Bold','SemiBold','Medium','Regular']:['Regular','Book','Normal','Medium'];
   for(const family of families){
     for(const style of styles){
