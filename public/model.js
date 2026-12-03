@@ -113,10 +113,10 @@ export function slideCopy(info, count) {
   const overview = ['행사 개요','여기서 뭐 하고 놀까?',split(i.concept).slice(0,3),'포토존이나 콘셉트 이미지가 있으면 사용. 주요 볼거리를 짧은 줄로 배치.'];
   const entry = ['예약·입장','예약부터 체크!',[...labeled('예약',i.booking),...labeled('현장 대기',i.queue),...labeled('운영',i.hours)],'예약 날짜와 시각이 첫 줄에 오도록 배치. 대기 방식과 입장 마감은 다음 줄.'];
   const goods = ['굿즈·MD','장바구니 열기 전 체크',[...split(i.goods),...labeled('구매 제한',i.limit)],'굿즈 사진과 가격을 가까이 배치. 수량 제한은 작아도 읽기 쉽게 표시.'];
-  const bonus = ['특전·이벤트','특전 조건 저장각!',[...split(i.bonus),...(count===8 ? [] : labeled('럭키드로우',i.draw))],'연분홍 바탕으로 특전 카드 강조. 구매 금액, 증정품, 랜덤·소진 조건을 함께 표시.'];
+  const bonus = ['특전·이벤트','특전 조건 저장각!',[...split(i.bonus),...(count===8 ? [] : labeled('럭키드로우',i.draw))],'진회색 헤더으로 특전 카드 강조. 구매 금액, 증정품, 랜덤·소진 조건을 함께 표시.'];
   const draw = ['럭키드로우','럭키드로우도 챙겨!',split(i.draw),'참여 금액과 횟수를 큰 글씨로 표시.'];
   const route = ['부산 덕질 동선','부산 덕질 동선, 이대로',[...labeled('행사장',i.venue),...split(i.route),...split(i.spots).slice(0,2)],'역 출구부터 행사장, 다음 스팟 순으로 표시. 지도 캡처는 사용 권한 확인 후 추가.'];
-  const cta = ['저장·공유','덕질 메이트 소환!',[i.booking&&'예약 시간과 예약 화면 챙기기',i.hours&&'입장 마감 다시 확인하기',(i.bonus||i.draw)&&'특전 수령 조건 확인하기',i.route&&'역 출구와 입구 위치 확인하기','저장해 두고 당일에 꺼내자. 같이 갈 덕질 메이트도 태그!'].filter(Boolean),'저장과 친구 태그 문구가 가장 먼저 보이도록 연녹색 여백과 굵은 글씨를 사용.'];
+  const cta = ['저장·공유','덕질 메이트 소환!',[i.booking&&'예약 시간과 예약 화면 챙기기',i.hours&&'입장 마감 다시 확인하기',(i.bonus||i.draw)&&'특전 수령 조건 확인하기',i.route&&'역 출구와 입구 위치 확인하기','저장해 두고 당일에 꺼내자. 같이 갈 덕질 메이트도 태그!'].filter(Boolean),'저장과 친구 태그 문구가 가장 먼저 보이도록 흰색 여백과 굵은 글씨를 사용.'];
   if(count===6){cover[2].push(...overview[2].slice(0,1));return [cover,entry,goods,bonus,route,cta];}
   return [cover,overview,entry,goods,bonus,...(count===8?[draw]:[]),route,cta];
 }
@@ -134,19 +134,72 @@ export function headlineVariant(topic,info,index,original){
   const next=alternateHeadlines[topic]?.[(index-1)%2];
   return next ? next.replace('{행사명}',info.name) : original;
 }
+const cardStyle = {
+  inset: 80,
+  background: '#ffffff',
+  header: '#eeeeee',
+  emphasis: '#262626',
+  inverse: '#ffffff',
+  label: '#404040',
+  mutedInverse: '#e7e7e7',
+  minBody: 32,
+};
+
+function fitLines(ctx, value, width, maxLines) {
+  const lines = wrap(ctx,value,width);
+  if(lines.length<=maxLines)return value;
+  const kept=lines.slice(0,maxLines);
+  let tail=kept.pop().trimEnd();
+  while(tail && ctx.measureText(tail+'…').width>width)tail=Array.from(tail).slice(0,-1).join('');
+  return [...kept,tail+'…'].join('\n');
+}
+
 export function newSlides(info,count,poster) {
+  const ctx=document.createElement('canvas').getContext('2d');
+  const {inset}=cardStyle;
+  const width=W-2*inset;
   return slideCopy(info,count).map(([topic,headline,lines,guide],index) => {
-    const cover = index===0;
-    const accent = topic==='특전·이벤트' || topic==='럭키드로우' ? themes.pink : themes.light;
-    const slides = [
-      rect('캔버스 배경',0,0,W,H,'#ffffff'),
-      rect('포인트 배경',0,0,W,cover?430:320,accent),
-      text('주제',topic,76,74,900,38,themes.green,700),
-      text('메인 카피',headline,76,145,928,cover?69:65,themes.ink,700),
-      ...lines.slice(0,8).map((line,k)=>text('본문 '+(k+1),line,80,(cover?476:371)+k*100,920,cover?38:35)),
+    const cover=index===0;
+    const emphasis=['예약·입장','특전·이벤트','럭키드로우'].includes(topic);
+    const title=text('메인 카피',headline,inset,128,width,cover?72:64,emphasis?cardStyle.inverse:themes.ink,700);
+    ctx.font=layoutFont(title);
+    while(title.size>48 && wrap(ctx,title.value,width).length>3){
+      title.size-=4;
+      ctx.font=layoutFont(title);
+    }
+    title.value=fitLines(ctx,title.value,width,3);
+    const headerEnd=Math.max(cover?365:280,title.y+wrap(ctx,title.value,width).length*stepHeight(title)+54);
+    const layers=[
+      rect('캔버스 배경',0,0,W,H,cardStyle.background),
+      rect('포인트 배경',0,0,W,headerEnd,emphasis?cardStyle.emphasis:cardStyle.header),
+      text('주제',topic,inset,68,width,32,emphasis?cardStyle.mutedInverse:cardStyle.label,700),
+      title,
     ];
-    if(cover && poster) slides.splice(2,0,{id:uid(),type:'image',name:'포스터',asset:poster,x:620,y:835,w:365,h:412,zoom:1});
-    return {id:uid(),topic,guide,layers:slides};
+    const bodyTop=headerEnd+52;
+    const bodyEnd=cover&&poster?850:H-inset;
+    const items=lines.flatMap(split).map((value,i)=>text('본문 '+(i+1),value,inset,0,width,i===0?42:37,themes.ink,i===0?700:400));
+    const height=item=>{
+      ctx.font=layoutFont(item);
+      return wrap(ctx,item.value,width).length*stepHeight(item);
+    };
+    const gap=22;
+    while(items.some(item=>item.size>cardStyle.minBody) && items.reduce((total,item)=>total+height(item),gap*Math.max(0,items.length-1))>bodyEnd-bodyTop){
+      items.forEach(item=>{item.size=Math.max(cardStyle.minBody,item.size-2);});
+    }
+    let y=bodyTop;
+    for(const item of items){
+      const available=Math.floor((bodyEnd-y)/stepHeight(item));
+      if(available<1)break;
+      const original=item.value;
+      ctx.font=layoutFont(item);
+      item.value=fitLines(ctx,original,width,available);
+      item.y=y;
+      layers.push(item);
+      if(item.value!==original)break;
+      y+=height(item)+gap;
+    }
+    if(cover&&poster)layers.splice(2,0,{id:uid(),type:'image',name:'포스터',asset:poster,x:620,y:878,w:380,h:392,zoom:1});
+    return {id:uid(),topic,guide,layers};
   });
 }
 export function caption(info) {
