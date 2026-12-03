@@ -1,0 +1,9 @@
+{
+  "name": "busan-fandom-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "build": "node build.mjs"
+  }
+}

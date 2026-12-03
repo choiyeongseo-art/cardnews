@@ -1,0 +1,5 @@
+dist/
+.env
+*.tar.gz
+node_modules/
+public/figma-plugin.zip

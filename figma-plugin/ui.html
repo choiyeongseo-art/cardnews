@@ -1,0 +1,36 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><style>
+body{font:14px system-ui;margin:16px;color:#21372e}label{display:block;background:#e7f3ea;padding:13px;border-radius:9px}input{display:block;margin-top:9px}p{line-height:1.5}
+</style><label>카드뉴스 레이어 파일<input type="file" id="file" accept=".zip,.json"></label><p id="state" role="status">생성기에서 받은 레이어 ZIP 또는 JSON을 선택하세요.</p><script>
+const status=document.getElementById('state');
+const decoder=new TextDecoder();
+async function read(file){
+  if(file.name.toLowerCase().endsWith('.json'))return JSON.parse(await file.text());
+  const data=new Uint8Array(await file.arrayBuffer()),view=new DataView(data.buffer);
+  let offset=0;
+  while(offset+30<=data.length&&view.getUint32(offset,true)===0x04034b50){
+    const length=view.getUint32(offset+18,true),nameSize=view.getUint16(offset+26,true),extra=view.getUint16(offset+28,true);
+    const start=offset+30+nameSize+extra;
+    if(start+length>data.length)break;
+    if(decoder.decode(data.subarray(offset+30,offset+30+nameSize))==='figma-layers.json'&&view.getUint16(offset+8,true)===0)return JSON.parse(decoder.decode(data.subarray(start,start+length)));
+    offset=start+length;
+  }
+  throw Error('생성기에서 내려받은 레이어 ZIP을 선택해 주세요.');
+}
+document.getElementById('file').onchange=async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  try{
+    if(file.size>100*1024*1024)throw Error('100MB 이하 파일을 선택해 주세요.');
+    const data=await read(file);
+    if(data.format!=='busan-figma-1'||!Array.isArray(data.slides)||data.slides.length<1||data.slides.length>8)throw Error('지원하는 레이어 파일을 선택해 주세요.');
+    const assets={};
+    for(const [id,asset] of Object.entries(data.assets||{})){
+      if(!/^data:image\/(?:png|jpeg|webp);base64,/i.test(asset.data))continue;
+      assets[id]=Uint8Array.from(atob(asset.data.split(',')[1]),c=>c.charCodeAt(0));
+    }
+    status.textContent='텍스트, 이미지, 도형 레이어를 만드는 중이에요.';
+    parent.postMessage({pluginMessage:{slides:data.slides,assets}},'*');
+  }catch(e){status.textContent=e.message;}finally{document.getElementById('file').value='';}
+};
+window.onmessage=e=>{if(e.data.pluginMessage)status.textContent=e.data.pluginMessage;};
+</script></html>
