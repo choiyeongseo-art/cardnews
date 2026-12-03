@@ -1,5 +1,5 @@
-import {W,H,fields,sample,extract,localRouteHints,newSlides,slideCopy,headlineVariant,caption,draw,uid,font,safeURL} from './model.js';
-import {readProject,download,zip,copyBundle,markdown,backupZip,figmaZip,png,allPng,allSvg,pptx} from './exports.js';
+import {W,H,fields,sample,extract,localRouteHints,newSlides,slideCopy,headlineVariant,caption,draw,uid,font,safeURL} from './model.js?v=pretendard-139';
+import {readProject,download,zip,copyBundle,markdown,backupZip,figmaZip,png,allPng,allSvg,pptx} from './exports.js?v=pretendard-139';
 
 const $=id=>document.getElementById(id);
 const selectors=['input','review','editor','exports'];

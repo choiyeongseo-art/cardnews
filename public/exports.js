@@ -1,4 +1,4 @@
-import { W,H,wrap,layoutFont,stepHeight,draw } from './model.js';
+import { W,H,wrap,layoutFont,stepHeight,draw } from './model.js?v=pretendard-139';
 const te=new TextEncoder();
 const td=new TextDecoder();
 const crcTable=Uint32Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=(n>>>1)^((n&1)?0xedb88320:0);return n;});
