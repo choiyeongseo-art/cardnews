@@ -166,7 +166,7 @@ function review(){
     const clash=new Set(e.map(x=>x.index)).size>1&&new Set(e.map(x=>x.value)).size>1;
     return '<div class="field"><label for="info-'+key+'">'+label+'</label><textarea id="info-'+key+'" rows="'+(['bonus','goods','concept'].includes(key)?3:2)+'" placeholder="확인 필요">'+html(p.info[key])+'</textarea>'+(clash?'<small>출처별 정보가 달라요. 아래 후보에서 채택할 문구를 선택하세요.</small>':'')+sources+'</div>';
   }).join('');
-  $('review').innerHTML='<div class="section-heading"><div><h2>행사 정보 검토</h2><p>원문을 열어 확인하고 카드에 쓸 정보를 고르세요.</p></div></div><h3>가져온 자료</h3><div class="fields">'+cards+'</div><h3 style="margin-top:20px">카드에 넣을 정보</h3><div class="fields">'+details+'</div><div class="actions"><label for="count">카드 수</label><select id="count" style="width:auto;background:var(--gray)"><option value="6">6장</option><option value="7">7장</option><option value="8">8장</option></select><button id="make" class="primary">카드 만들기</button></div>';
+  $('review').innerHTML='<div class="section-heading"><div><h2>행사 정보 검토</h2><p>원문을 열어 확인하고 카드에 쓸 정보를 고르세요.</p></div></div><h3>가져온 자료</h3><div class="fields">'+cards+'</div><h3 style="margin-top:20px">카드에 넣을 정보</h3><div class="fields">'+details+'</div><div class="actions"><label for="count">카드 수</label><select id="count" style="width:auto;background:var(--surface-panel)"><option value="6">6장</option><option value="7">7장</option><option value="8">8장</option></select><button id="make" class="primary">카드 만들기</button></div>';
   $('count').value=p.count;
   $('count').addEventListener('change',e=>{p.count=Number(e.target.value);save();});
   $('review').querySelectorAll('[data-official]').forEach(b=>b.addEventListener('change',()=>{
