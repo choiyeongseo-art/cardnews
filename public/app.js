@@ -201,9 +201,7 @@ async function paint(){
   $('overflow').textContent=warnings.length?'레이아웃 확인 · '+warnings.join(', '):'';
   $('overflow').hidden=!warnings.length;
 }
-let inspectorObserver;
 function editor(){
-  inspectorObserver?.disconnect();
   const s=p.slides[p.selected];
   if(!s)return;
   if(!s.layers.some(l=>l.id===activeLayer))activeLayer=(s.layers.find(l=>l.name==='메인 카피')||s.layers.at(-1))?.id;
@@ -240,16 +238,6 @@ function editor(){
     }
     save();editor();status('이 장의 카피를 검토한 정보로 다시 만들었어요.');
   };
-  const artboard=$('artboard');
-  const inspector=$('editor').querySelector('.inspector');
-  const alignInspector=()=>{
-    if(!artboard.clientHeight)return;
-    const bottom=artboard.getBoundingClientRect().bottom;
-    inspector.style.setProperty('--inspector-height', (bottom-inspector.getBoundingClientRect().top)+'px');
-  };
-  inspectorObserver=new ResizeObserver(alignInspector);
-  inspectorObserver.observe(artboard);
-  alignInspector();
   layerControls(s);void paint();
 }
 function layerControls(s){
